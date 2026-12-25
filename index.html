@@ -159,7 +159,16 @@ function showSell(){
   <h2>Sell Your Item</h2>
   <p>Your item will show in the app after admin approval.</p>
   <input id="sname" placeholder="Item name (e.g. Samsung A32)">
-  <input id="sprice" type="number" placeholder="Price in Rs">
+  <input id="sprice" type="number" placeholder="Asal price in Rs" oninput="updatePreview()">
+  <label>Discount lagana hai?</label>
+  <select id="sdiscyn" onchange="toggleDisc()">
+   <option value="no">No</option>
+   <option value="yes">Yes</option>
+  </select>
+  <div id="discBox" style="display:none">
+   <input id="sdisc" type="number" placeholder="Kitna discount? (%)" oninput="updatePreview()">
+  </div>
+  <p id="pricePreview" style="font-weight:bold;color:#4b2e83"></p>
   <select id="scat"><option>Mobile</option><option>Accessories</option><option>Charger</option><option>Cover</option><option>Power Bank</option></select>
   <input id="scity" placeholder="Your city">
   <input id="sseller" placeholder="Your name">
@@ -187,11 +196,12 @@ function submitForApproval(){
        city=scity.value.trim(), seller=sseller.value.trim(), phone=sphone.value.trim();
  if(!name||!price||!city||!seller||!phone){ alert("Please fill name, price, city, your name and number"); return; }
  const disc = sdiscyn.value==="yes" ? (Number(sdisc.value)||0) : 0;
-const item = {id:Date.now(),name,price:Math.round(price-price*disc/100),oldPrice:disc?price:0,cat:scat.value,city,seller,phone,
+ const item = {id:Date.now(),name,price:Math.round(price-price*disc/100),oldPrice:disc?price:0,cat:scat.value,city,seller,phone,
   img:simg.value.trim()||"https://via.placeholder.com/600x400?text="+encodeURIComponent(name),
   detail:sdetail.value.trim()||"No details given."};
  pending.unshift(item); saveAll(); closeModal();
- const msg = "Approval Request - New Item\n\nItem: "+name+"\nPrice: Rs "+price+
+ const msg = "Approval Request - New Item\n\nItem: "+name+"\nAsal Price: Rs "+price+
+   (disc ? "\nDiscount: "+disc+"%\nSale Price: Rs "+item.price : "")+
    "\nCategory: "+item.cat+"\nCity: "+city+"\nSeller: "+seller+"\nPhone: "+phone+
    "\nDetails: "+item.detail;
  window.open("https://wa.me/"+settings.whatsapp+"?text="+encodeURIComponent(msg),"_blank");
