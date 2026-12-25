@@ -5,112 +5,274 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Mob Accessories</title>
 <style>
+:root{--main:#4b2e83}
 *{box-sizing:border-box;font-family:Arial,sans-serif}
-body{margin:0;background:#f4f6fb;color:#111}
-header{background:linear-gradient(135deg,#4b2e83,#7b2ff7);color:#fff;padding:16px;position:sticky;top:0;z-index:5}
+body{margin:0;background:#f4f6fb;color:#111;padding-bottom:78px}
+header{background:linear-gradient(135deg,var(--main),#7b2ff7);color:#fff;padding:16px;position:sticky;top:0;z-index:5}
 header h1{margin:0;font-size:24px}
 header p{margin:4px 0 10px;font-size:13px;opacity:.9}
-.cartBtn{float:right;background:#fff;color:#4b2e83;border:0;padding:10px 14px;border-radius:20px;font-weight:bold}
+.adminBtn{float:right;background:#fff;color:var(--main);border:0;padding:9px 13px;border-radius:20px;font-weight:bold}
 .search{width:100%;padding:13px;border:0;border-radius:14px;font-size:16px}
-.cats{display:flex;gap:8px;overflow-x:auto;padding:14px}
+.banner{margin:14px;background:linear-gradient(135deg,#ff7a18,#ffb347);color:#fff;border-radius:18px;padding:20px}
+.banner h2{margin:0 0 6px}.banner p{margin:0}
+.cats{display:flex;gap:8px;overflow-x:auto;padding:4px 14px 14px}
 .cats button{border:0;background:#fff;padding:10px 16px;border-radius:20px;white-space:nowrap;box-shadow:0 2px 8px #0001}
-.cats button.active{background:#4b2e83;color:#fff}
+.cats button.active{background:var(--main);color:#fff}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:0 14px 30px}
-.card{background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 2px 10px #0001}
+.card{background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 2px 10px #0001;position:relative}
 .card img{width:100%;height:140px;object-fit:cover;background:#ddd}
-.card div{padding:12px}
-.card h3{margin:0 0 6px;font-size:16px}
-.price{color:#4b2e83;font-weight:bold;font-size:18px}
-.card button,.mainBtn{width:100%;background:#4b2e83;color:#fff;border:0;padding:12px;border-radius:12px;font-weight:bold;margin-top:10px}
+.card div{padding:12px}.card h3{margin:0 0 6px;font-size:16px}
+.price{color:var(--main);font-weight:bold;font-size:18px}
+.old{color:#999;text-decoration:line-through;font-size:13px}
+.badge{position:absolute;top:10px;left:10px;background:#e53935;color:#fff;padding:4px 8px;border-radius:8px;font-size:12px;font-weight:bold}
+.city{font-size:12px;color:#777}
+.card button,.mainBtn{width:100%;background:var(--main);color:#fff;border:0;padding:12px;border-radius:12px;font-weight:bold;margin-top:10px}
 .modal{display:none;position:fixed;inset:0;background:#0008;z-index:10;overflow:auto}
-.box{background:#fff;margin:24px 14px;border-radius:18px;padding:18px}
+.box{background:#fff;margin:24px 14px 90px;border-radius:18px;padding:18px}
 .box img{width:100%;height:240px;object-fit:cover;border-radius:14px}
 input,textarea,select{width:100%;padding:13px;margin:7px 0;border:1px solid #ccc;border-radius:12px;font-size:16px}
 .close{float:right;background:#eee;border:0;width:36px;height:36px;border-radius:50%;font-size:18px}
 .pay{background:#f4f6fb;padding:12px;border-radius:12px;margin:10px 0}
 .qty button{width:34px;height:34px;border:0;border-radius:50%;background:#eee;font-size:18px}
+.bottomNav{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;box-shadow:0 -2px 12px #0002;z-index:20}
+.bottomNav button{flex:1;background:none;border:0;padding:10px 0 12px;font-size:13px;font-weight:bold;color:#555}
+.bottomNav span{display:block;font-size:21px}
+.row{display:flex;gap:8px}.row button{flex:1}
+label{font-size:13px;font-weight:bold;color:#555}
 </style>
 </head>
 <body>
 <header>
-<button class="cartBtn" onclick="showCart()">Cart (<span id="count">0</span>)</button>
-<h1>Mob Accessories</h1>
-<p>Best mobile accessories at best prices</p>
+<button class="adminBtn" onclick="showAdminLogin()">Admin</button>
+<h1 id="shopName">Mob Accessories</h1>
+<p id="shopTag">Buy and sell mobile accessories</p>
 <input class="search" id="search" placeholder="Search products..." oninput="renderProducts()">
 </header>
 
+<div class="banner"><h2 id="bannerTitle">Big Sale</h2><p id="bannerText">Up to 30% off on selected items</p></div>
 <div class="cats" id="cats"></div>
 <div class="grid" id="products"></div>
 <div class="modal" id="modal"><div class="box" id="modalBox"></div></div>
 
-<script>
-const SHOP_WHATSAPP = "923286698622";
-const PAYMENT_NUMBER = "03286698622";
+<nav class="bottomNav">
+<button onclick="goHome()"><span id="iconHome">🏠</span><b id="navHome">Home</b></button>
+<button onclick="showSell()"><span>➕</span><b id="navSell">Sell</b></button>
+<button onclick="showCart()"><span>🛒</span><b id="navCart">Cart</b> (<b id="count">0</b>)</button>
+<button onclick="openWhatsApp()"><span>💬</span>WhatsApp</button>
+</nav>
 
-const PRODUCTS = [
- {id:1,name:"AirPods Pro 2",price:950,cat:"Accessories",img:"https://images.unsplash.com/photo-1600294037681-c80b4cb5b434?w=600",detail:"Bluetooth earbuds with clear sound, charging case and long battery backup."},
- {id:2,name:"Fast Charger 25W",price:800,cat:"Charger",img:"https://images.unsplash.com/photo-1583863788434-e58a36330cf0?w=600",detail:"Fast charging adapter with Type-C cable."},
- {id:3,name:"Mobile Back Cover",price:500,cat:"Cover",img:"https://images.unsplash.com/photo-1601593346740-925612772716?w=600",detail:"Strong and stylish back cover for full protection."},
- {id:4,name:"Power Bank 10000mAh",price:2500,cat:"Power Bank",img:"https://images.unsplash.com/photo-1609091839311-d5365f9ff1c5?w=600",detail:"10000mAh power bank with fast charging support."},
- {id:5,name:"Smart Watch",price:3500,cat:"Accessories",img:"https://images.unsplash.com/photo-1579586337278-3befd40fd17a?w=600",detail:"Bluetooth calling, heart rate and sleep tracking."},
- {id:6,name:"Mobile Phone",price:25000,cat:"Mobile",img:"https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=600",detail:"Write RAM, camera and battery details here."}
+<script>
+// ===== ADMIN PASSWORD - change it here =====
+const ADMIN_PASSWORD = "admin123";
+
+let settings = JSON.parse(localStorage.getItem("settings") || "{}");
+settings = Object.assign({
+ shopName:"Mob Accessories", tagline:"Buy and sell mobile accessories",
+ bannerTitle:"Big Sale", bannerText:"Up to 30% off on selected items",
+ color:"#4b2e83", icon:"🏠", language:"en",
+ whatsapp:"923286698622", payment:"03286698622", admins:["03286698622"]
+}, settings);
+
+const DEFAULT_PRODUCTS = [
+ {id:1,name:"AirPods Pro 2",price:950,oldPrice:1400,cat:"Accessories",city:"Lahore",seller:"Mob Accessories",phone:"03286698622",img:"https://images.unsplash.com/photo-1600294037681-c80b4cb5b434?w=600",detail:"Bluetooth earbuds, clear sound, charging case, long battery."},
+ {id:2,name:"Fast Charger 25W",price:800,oldPrice:1200,cat:"Charger",city:"Lahore",seller:"Mob Accessories",phone:"03286698622",img:"https://images.unsplash.com/photo-1583863788434-e58a36330cf0?w=600",detail:"Fast charging adapter with Type-C cable."},
+ {id:3,name:"Mobile Back Cover",price:500,oldPrice:800,cat:"Cover",city:"Lahore",seller:"Mob Accessories",phone:"03286698622",img:"https://images.unsplash.com/photo-1601593346740-925612772716?w=600",detail:"Strong back cover for full protection."},
+ {id:4,name:"Power Bank 10000mAh",price:2500,oldPrice:3500,cat:"Power Bank",city:"Lahore",seller:"Mob Accessories",phone:"03286698622",img:"https://images.unsplash.com/photo-1609091839311-d5365f9ff1c5?w=600",detail:"10000mAh power bank, fast charging."}
 ];
 
-let cart = [];
-let activeCat = "All";
+let approved = JSON.parse(localStorage.getItem("approved") || "[]");
+let pending  = JSON.parse(localStorage.getItem("pending")  || "[]");
+let cart = [], activeCat = "All", isAdmin = false;
 const cats = ["All","Mobile","Accessories","Charger","Cover","Power Bank"];
+const T = {
+ en:{home:"Home",sell:"Sell",cart:"Cart",search:"Search products...",add:"Add to Cart"},
+ ur:{home:"Ghar",sell:"Becho",cart:"Tokri",search:"Cheez dhoondo...",add:"Tokri Mein Dalo"}
+};
 
+function saveAll(){
+ localStorage.setItem("settings",JSON.stringify(settings));
+ localStorage.setItem("approved",JSON.stringify(approved));
+ localStorage.setItem("pending",JSON.stringify(pending));
+}
+function applySettings(){
+ document.documentElement.style.setProperty("--main",settings.color);
+ shopName.innerText = settings.shopName;
+ shopTag.innerText = settings.tagline;
+ bannerTitle.innerText = settings.bannerTitle;
+ bannerText.innerText = settings.bannerText;
+ iconHome.innerText = settings.icon;
+ const t = T[settings.language];
+ navHome.innerText=t.home; navSell.innerText=t.sell; navCart.innerText=t.cart;
+ search.placeholder=t.search;
+}
+function allProducts(){ return [...approved, ...DEFAULT_PRODUCTS]; }
 function renderCats(){
- document.getElementById("cats").innerHTML = cats.map(c =>
+ catsEl = document.getElementById("cats");
+ catsEl.innerHTML = cats.map(c =>
   `<button class="${c===activeCat?'active':''}" onclick="setCat('${c}')">${c}</button>`).join("");
 }
 function setCat(c){ activeCat=c; renderCats(); renderProducts(); }
+function goHome(){ closeModal(); window.scrollTo(0,0); }
+function openWhatsApp(){ window.open("https://wa.me/"+settings.whatsapp,"_blank"); }
 
 function renderProducts(){
- const q = document.getElementById("search").value.toLowerCase();
- const list = PRODUCTS.filter(p =>
-   (activeCat==="All" || p.cat===activeCat) &&
-   p.name.toLowerCase().includes(q));
- document.getElementById("products").innerHTML = list.length ? list.map(p => `
-  <div class="card" onclick="showProduct(${p.id})">
-   <img src="${p.img}">
-   <div>
-    <h3>${p.name}</h3>
-    <div class="price">Rs ${p.price}</div>
-    <button onclick="event.stopPropagation();addToCart(${p.id})">Add to Cart</button>
-   </div>
-  </div>`).join("") : "<p>No product found.</p>";
+ const q = search.value.toLowerCase();
+ const list = allProducts().filter(p =>
+   (activeCat==="All"||p.cat===activeCat) && p.name.toLowerCase().includes(q));
+ products.innerHTML = list.length ? list.map(p=>{
+  const off = p.oldPrice ? Math.round((1-p.price/p.oldPrice)*100) : 0;
+  return `<div class="card" onclick="showProduct(${p.id})">
+   ${off?`<div class="badge">-${off}%</div>`:""}
+   <img src="${p.img}"><div>
+   <h3>${p.name}</h3>
+   <div class="price">Rs ${p.price} ${p.oldPrice?`<span class="old">Rs ${p.oldPrice}</span>`:""}</div>
+   <div class="city">📍 ${p.city||""}</div>
+   <button onclick="event.stopPropagation();addToCart(${p.id})">${T[settings.language].add}</button>
+   </div></div>`}).join("") : "<p>No product found.</p>";
 }
 
 function showProduct(id){
- const p = PRODUCTS.find(x=>x.id===id);
+ const p = allProducts().find(x=>x.id===id);
  openModal(`
   <button class="close" onclick="closeModal()">×</button>
-  <img src="${p.img}">
-  <h2>${p.name}</h2>
-  <div class="price">Rs ${p.price}</div>
-  <p>${p.detail}</p>
+  <img src="${p.img}"><h2>${p.name}</h2>
+  <div class="price">Rs ${p.price}</div><p>${p.detail}</p>
+  <p><b>Seller:</b> ${p.seller}<br><b>City:</b> ${p.city}</p>
   <button class="mainBtn" onclick="addToCart(${p.id})">Add to Cart</button>
-  <button class="mainBtn" style="background:#25D366" onclick="addToCart(${p.id});showCart()">Buy Now</button>
+  <button class="mainBtn" style="background:#25D366" onclick="buyOnWhatsApp(${p.id})">Buy on WhatsApp</button>
+  ${isAdmin && p.id>100 ? `<button class="mainBtn" style="background:#e53935" onclick="removeProduct(${p.id})">Remove (Admin)</button>`:""}
  `);
 }
+function buyOnWhatsApp(id){
+ const p = allProducts().find(x=>x.id===id);
+ const msg = "I want to buy:\n"+p.name+"\nPrice: Rs "+p.price+"\nSeller: "+p.seller+" ("+p.city+")";
+ window.open("https://wa.me/"+settings.whatsapp+"?text="+encodeURIComponent(msg),"_blank");
+}
+function removeProduct(id){
+ approved = approved.filter(x=>x.id!==id); saveAll(); closeModal(); renderProducts();
+}
 
+// ===== SELL + APPROVAL =====
+function showSell(){
+ openModal(`
+  <button class="close" onclick="closeModal()">×</button>
+  <h2>Sell Your Item</h2>
+  <p>Your item will show in the app after admin approval.</p>
+  <input id="sname" placeholder="Item name (e.g. Samsung A32)">
+  <input id="sprice" type="number" placeholder="Price in Rs">
+  <select id="scat"><option>Mobile</option><option>Accessories</option><option>Charger</option><option>Cover</option><option>Power Bank</option></select>
+  <input id="scity" placeholder="Your city">
+  <input id="sseller" placeholder="Your name">
+  <input id="sphone" placeholder="Your WhatsApp number">
+  <input id="simg" placeholder="Photo link (optional)">
+  <textarea id="sdetail" placeholder="Details: condition, RAM, battery etc."></textarea>
+  <button class="mainBtn" style="background:#ff7a18" onclick="submitForApproval()">Send for Approval</button>
+ `);
+}
+function submitForApproval(){
+ const name=sname.value.trim(), price=Number(sprice.value),
+       city=scity.value.trim(), seller=sseller.value.trim(), phone=sphone.value.trim();
+ if(!name||!price||!city||!seller||!phone){ alert("Please fill name, price, city, your name and number"); return; }
+ const item = {id:Date.now(),name,price,cat:scat.value,city,seller,phone,
+  img:simg.value.trim()||"https://via.placeholder.com/600x400?text="+encodeURIComponent(name),
+  detail:sdetail.value.trim()||"No details given."};
+ pending.unshift(item); saveAll(); closeModal();
+ const msg = "Approval Request - New Item\n\nItem: "+name+"\nPrice: Rs "+price+
+   "\nCategory: "+item.cat+"\nCity: "+city+"\nSeller: "+seller+"\nPhone: "+phone+
+   "\nDetails: "+item.detail;
+ window.open("https://wa.me/"+settings.whatsapp+"?text="+encodeURIComponent(msg),"_blank");
+ alert("Sent to admin for approval.");
+}
+
+// ===== ADMIN =====
+function showAdminLogin(){
+ if(isAdmin) return showAdminPanel();
+ openModal(`
+  <button class="close" onclick="closeModal()">×</button>
+  <h2>Admin Login</h2>
+  <input id="apass" type="password" placeholder="Admin password">
+  <button class="mainBtn" onclick="adminLogin()">Login</button>
+ `);
+}
+function adminLogin(){
+ if(apass.value !== ADMIN_PASSWORD){ alert("Wrong password"); return; }
+ isAdmin = true; showAdminPanel();
+}
+function showAdminPanel(){
+ openModal(`
+  <button class="close" onclick="closeModal()">×</button>
+  <h2>Admin Panel</h2>
+
+  <h3>Pending Approvals (${pending.length})</h3>
+  ${pending.length ? pending.map(p=>`
+   <div class="pay"><b>${p.name}</b> - Rs ${p.price}<br>
+   ${p.seller} | ${p.city} | ${p.phone}<br>${p.detail}
+   <div class="row">
+    <button class="mainBtn" style="background:#25D366" onclick="approveItem(${p.id})">Approve</button>
+    <button class="mainBtn" style="background:#e53935" onclick="rejectItem(${p.id})">Reject</button>
+   </div></div>`).join("") : "<p>No pending items.</p>"}
+
+  <h3>Admins</h3>
+  <p>${settings.admins.join("<br>")}</p>
+  <input id="newAdmin" placeholder="New admin WhatsApp number">
+  <button class="mainBtn" onclick="addAdmin()">Make Admin</button>
+
+  <h3>App Settings</h3>
+  <label>Shop name</label><input id="setName" value="${settings.shopName}">
+  <label>Tagline</label><input id="setTag" value="${settings.tagline}">
+  <label>Banner title</label><input id="setBanner" value="${settings.bannerTitle}">
+  <label>Banner text</label><input id="setBannerText" value="${settings.bannerText}">
+  <label>App color</label><input id="setColor" type="color" value="${settings.color}">
+  <label>Home icon (emoji)</label><input id="setIcon" value="${settings.icon}">
+  <label>Language</label>
+  <select id="setLang">
+   <option value="en" ${settings.language==="en"?"selected":""}>English</option>
+   <option value="ur" ${settings.language==="ur"?"selected":""}>Urdu (Roman)</option>
+  </select>
+  <label>Order WhatsApp (92 se shuru)</label><input id="setWa" value="${settings.whatsapp}">
+  <label>JazzCash / EasyPaisa number</label><input id="setPay" value="${settings.payment}">
+  <button class="mainBtn" style="background:#ff7a18" onclick="saveSettings()">Save Settings</button>
+  <button class="mainBtn" style="background:#555" onclick="isAdmin=false;closeModal()">Logout</button>
+ `);
+}
+function approveItem(id){
+ const item = pending.find(x=>x.id===id);
+ pending = pending.filter(x=>x.id!==id);
+ approved.unshift(item); saveAll(); renderProducts(); showAdminPanel();
+ alert("Approved. Item is now live in the app.");
+}
+function rejectItem(id){
+ pending = pending.filter(x=>x.id!==id); saveAll(); showAdminPanel();
+}
+function addAdmin(){
+ const num = newAdmin.value.trim();
+ if(!num) return alert("Number likho");
+ settings.admins.push(num); saveAll(); showAdminPanel();
+ alert(num + " is now an admin.");
+}
+function saveSettings(){
+ settings.shopName=setName.value; settings.tagline=setTag.value;
+ settings.bannerTitle=setBanner.value; settings.bannerText=setBannerText.value;
+ settings.color=setColor.value; settings.icon=setIcon.value;
+ settings.language=setLang.value; settings.whatsapp=setWa.value.trim();
+ settings.payment=setPay.value.trim();
+ saveAll(); applySettings(); renderProducts();
+ alert("Settings saved.");
+}
+
+// ===== CART + ORDER =====
 function addToCart(id){
- const p = PRODUCTS.find(x=>x.id===id);
+ const p = allProducts().find(x=>x.id===id);
  const old = cart.find(x=>x.id===id);
  if(old) old.qty++; else cart.push({...p,qty:1});
- updateCount(); alert(p.name + " added to cart");
+ updateCount(); alert(p.name+" added to cart");
 }
 function changeQty(id,d){
- const item = cart.find(x=>x.id===id);
- item.qty += d;
- if(item.qty<1) cart = cart.filter(x=>x.id!==id);
- updateCount();
- if(cart.length) showCart(); else closeModal();
+ const item = cart.find(x=>x.id===id); item.qty+=d;
+ if(item.qty<1) cart=cart.filter(x=>x.id!==id);
+ updateCount(); if(cart.length) showCart(); else closeModal();
 }
-function updateCount(){
- document.getElementById("count").innerText = cart.reduce((s,x)=>s+x.qty,0);
-}
+function updateCount(){ count.innerText = cart.reduce((s,x)=>s+x.qty,0); }
 function total(){ return cart.reduce((s,x)=>s+x.price*x.qty,0); }
 
 function showCart(){
@@ -118,13 +280,9 @@ function showCart(){
  openModal(`
   <button class="close" onclick="closeModal()">×</button>
   <h2>Your Cart</h2>
-  ${cart.map(x=>`
-   <p><b>${x.name}</b><br>Rs ${x.price} × ${x.qty} = Rs ${x.price*x.qty}</p>
-   <div class="qty">
-    <button onclick="changeQty(${x.id},-1)">-</button>
-    <b> ${x.qty} </b>
-    <button onclick="changeQty(${x.id},1)">+</button>
-   </div>`).join("")}
+  ${cart.map(x=>`<p><b>${x.name}</b><br>Rs ${x.price} × ${x.qty} = Rs ${x.price*x.qty}</p>
+   <div class="qty"><button onclick="changeQty(${x.id},-1)">-</button><b> ${x.qty} </b>
+   <button onclick="changeQty(${x.id},1)">+</button></div>`).join("")}
   <h3>Total: Rs ${total()}</h3>
   <h3>Order Details</h3>
   <input id="cname" placeholder="Your name">
@@ -133,42 +291,32 @@ function showCart(){
   <textarea id="caddress" placeholder="Full address"></textarea>
   <h3>Payment Method</h3>
   <select id="cpay" onchange="payInfo()">
-   <option>Cash on Delivery</option>
-   <option>JazzCash</option>
-   <option>EasyPaisa</option>
+   <option>Cash on Delivery</option><option>JazzCash</option><option>EasyPaisa</option>
   </select>
   <div class="pay" id="payBox">Pay cash when your order arrives.</div>
   <button class="mainBtn" style="background:#25D366" onclick="placeOrder()">Place Order on WhatsApp</button>
  `);
 }
-
 function payInfo(){
- const pay = document.getElementById("cpay").value;
- document.getElementById("payBox").innerText =
-  pay==="Cash on Delivery" ? "Pay cash when your order arrives." :
-  "Please send payment to " + pay + " number: " + PAYMENT_NUMBER;
+ payBox.innerText = cpay.value==="Cash on Delivery"
+  ? "Pay cash when your order arrives."
+  : "Please send payment to "+cpay.value+" number: "+settings.payment;
 }
-
 function placeOrder(){
- const name=cname.value.trim(), phone=cphone.value.trim(),
-       city=ccity.value.trim(), address=caddress.value.trim(), pay=cpay.value;
- if(!name||!phone||!city||!address){
-   alert("Please fill your name, number, city and address"); return;
- }
- let msg = "New Order - Mob Accessories\n\n";
- cart.forEach(x=>{ msg += x.name+" x"+x.qty+" = Rs "+(x.price*x.qty)+"\n"; });
- msg += "\nTotal: Rs "+total()+"\nPayment: "+pay+
-        "\n\nName: "+name+"\nPhone: "+phone+"\nCity: "+city+"\nAddress: "+address;
- window.open("https://wa.me/"+SHOP_WHATSAPP+"?text="+encodeURIComponent(msg),"_blank");
+ const name=cname.value.trim(),phone=cphone.value.trim(),
+       city=ccity.value.trim(),address=caddress.value.trim();
+ if(!name||!phone||!city||!address){ alert("Please fill name, number, city and address"); return; }
+ let msg="New Order - "+settings.shopName+"\n\n";
+ cart.forEach(x=>{ msg+=x.name+" x"+x.qty+" = Rs "+(x.price*x.qty)+"\n"; });
+ msg+="\nTotal: Rs "+total()+"\nPayment: "+cpay.value+
+      "\n\nName: "+name+"\nPhone: "+phone+"\nCity: "+city+"\nAddress: "+address;
+ window.open("https://wa.me/"+settings.whatsapp+"?text="+encodeURIComponent(msg),"_blank");
 }
 
-function openModal(html){
- document.getElementById("modalBox").innerHTML=html;
- document.getElementById("modal").style.display="block";
-}
-function closeModal(){ document.getElementById("modal").style.display="none"; }
+function openModal(html){ modalBox.innerHTML=html; modal.style.display="block"; }
+function closeModal(){ modal.style.display="none"; }
 
-renderCats(); renderProducts();
+applySettings(); renderCats(); renderProducts();
 </script>
 </body>
 </html>
