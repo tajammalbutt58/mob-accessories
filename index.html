@@ -2,141 +2,173 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Mob Accessories</title>
 <style>
-body{font-family:Arial,sans-serif;margin:0;background:#f5f5f5}
-header{background:#111;color:#fff;padding:14px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0}
-header b{font-size:20px}
-button{background:#ff6a00;color:#fff;border:0;padding:10px 14px;border-radius:8px;cursor:pointer}
-input,textarea,select{width:100%;padding:11px;margin:6px 0;border:1px solid #ccc;border-radius:8px;box-sizing:border-box}
-.wrap{padding:14px;max-width:1000px;margin:auto}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
-.card{background:#fff;border-radius:12px;padding:10px;box-shadow:0 2px 8px #0002}
-.card img{width:100%;height:150px;object-fit:cover;border-radius:8px;background:#eee}
-.price{color:#ff6a00;font-weight:bold;font-size:18px}
-.modal{display:none;position:fixed;inset:0;background:#0008;overflow:auto}
-.box{background:#fff;margin:40px auto;padding:18px;max-width:480px;border-radius:14px;width:92%}
-.row{display:flex;justify-content:space-between;align-items:center;margin:8px 0}
-.small{background:#333;padding:7px 10px}
+*{box-sizing:border-box;font-family:Arial,sans-serif}
+body{margin:0;background:#f4f6fb;color:#111}
+header{background:linear-gradient(135deg,#4b2e83,#7b2ff7);color:#fff;padding:16px;position:sticky;top:0;z-index:5}
+header h1{margin:0;font-size:24px}
+header p{margin:4px 0 10px;font-size:13px;opacity:.9}
+.cartBtn{float:right;background:#fff;color:#4b2e83;border:0;padding:10px 14px;border-radius:20px;font-weight:bold}
+.search{width:100%;padding:13px;border:0;border-radius:14px;font-size:16px}
+.cats{display:flex;gap:8px;overflow-x:auto;padding:14px}
+.cats button{border:0;background:#fff;padding:10px 16px;border-radius:20px;white-space:nowrap;box-shadow:0 2px 8px #0001}
+.cats button.active{background:#4b2e83;color:#fff}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:0 14px 30px}
+.card{background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 2px 10px #0001}
+.card img{width:100%;height:140px;object-fit:cover;background:#ddd}
+.card div{padding:12px}
+.card h3{margin:0 0 6px;font-size:16px}
+.price{color:#4b2e83;font-weight:bold;font-size:18px}
+.card button,.mainBtn{width:100%;background:#4b2e83;color:#fff;border:0;padding:12px;border-radius:12px;font-weight:bold;margin-top:10px}
+.modal{display:none;position:fixed;inset:0;background:#0008;z-index:10;overflow:auto}
+.box{background:#fff;margin:24px 14px;border-radius:18px;padding:18px}
+.box img{width:100%;height:240px;object-fit:cover;border-radius:14px}
+input,textarea,select{width:100%;padding:13px;margin:7px 0;border:1px solid #ccc;border-radius:12px;font-size:16px}
+.close{float:right;background:#eee;border:0;width:36px;height:36px;border-radius:50%;font-size:18px}
+.pay{background:#f4f6fb;padding:12px;border-radius:12px;margin:10px 0}
+.qty button{width:34px;height:34px;border:0;border-radius:50%;background:#eee;font-size:18px}
 </style>
 </head>
 <body>
 <header>
-<b>📱 Mob Accessories</b>
-<div>
-<button class="small" onclick="openBox('adminBox')">Admin</button>
-<button onclick="openBox('cartBox');showCart()">Cart (<span id="count">0</span>)</button>
-</div>
+<button class="cartBtn" onclick="showCart()">Cart (<span id="count">0</span>)</button>
+<h1>Mob Accessories</h1>
+<p>Best mobile accessories at best prices</p>
+<input class="search" id="search" placeholder="Search products..." oninput="renderProducts()">
 </header>
 
-<div class="wrap">
-<input id="search" placeholder="Product search karo... e.g. charger, cover, earbuds" oninput="render()">
-<div class="grid" id="products">Loading...</div>
-</div>
+<div class="cats" id="cats"></div>
+<div class="grid" id="products"></div>
+<div class="modal" id="modal"><div class="box" id="modalBox"></div></div>
 
-<div class="modal" id="cartBox"><div class="box">
-<h3>Your Cart</h3><div id="cartItems"></div>
-<h3>Total: Rs <span id="total">0</span></h3>
-<input id="cname" placeholder="Aap ka naam">
-<input id="cphone" placeholder="Mobile number">
-<textarea id="caddress" placeholder="Ghar ka address"></textarea>
-<button onclick="order()">Order Karo</button>
-<button class="small" onclick="closeBox('cartBox')">Band Karo</button>
-</div></div>
-
-<div class="modal" id="adminBox"><div class="box">
-<h3>Admin Login</h3>
-<div id="loginArea">
-<input id="email" placeholder="Admin email">
-<input id="pass" type="password" placeholder="Password">
-<button onclick="login()">Login</button>
-</div>
-<div id="panel" style="display:none">
-<h4>Naya Product Add Karo</h4>
-<input id="pname" placeholder="Product naam">
-<input id="pprice" type="number" placeholder="Price (Rs)">
-<input id="pimg" placeholder="Photo ka link (image URL)">
-<input id="pcat" placeholder="Category e.g. Charger">
-<textarea id="pdesc" placeholder="Detail"></textarea>
-<button onclick="addProduct()">Product Add Karo</button>
-<button class="small" onclick="logout()">Logout</button>
-</div>
-<button class="small" onclick="closeBox('adminBox')">Band Karo</button>
-</div></div>
-
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
-const firebaseConfig = {
-  apiKey: "AIzaSyCCrF8GbYibyyYgvBs5FycsgMPrTnO3Sj8",
-  authDomain: "mob-accessories-18ef1.firebaseapp.com",
-  projectId: "mob-accessories-18ef1",
-  storageBucket: "mob-accessories-18ef1.firebasestorage.app",
-  messagingSenderId: "1003664685512",
-  appId: "1:1003664685512:web:17063634a8affa22c968fd"
-};
-firebase.initializeApp(firebaseConfig);
-const db = firebase.firestore();
-let products = [], cart = [], isAdmin = false;
+const SHOP_WHATSAPP = "923286698622";
+const PAYMENT_NUMBER = "03286698622";
 
-db.collection("products").orderBy("createdAt","desc").onSnapshot(s=>{
-  products = s.docs.map(d=>({id:d.id,...d.data()}));
-  render();
-},e=>{document.getElementById("products").innerHTML="Error: "+e.message});
+const PRODUCTS = [
+ {id:1,name:"AirPods Pro 2",price:950,cat:"Accessories",img:"https://images.unsplash.com/photo-1600294037681-c80b4cb5b434?w=600",detail:"Bluetooth earbuds with clear sound, charging case and long battery backup."},
+ {id:2,name:"Fast Charger 25W",price:800,cat:"Charger",img:"https://images.unsplash.com/photo-1583863788434-e58a36330cf0?w=600",detail:"Fast charging adapter with Type-C cable."},
+ {id:3,name:"Mobile Back Cover",price:500,cat:"Cover",img:"https://images.unsplash.com/photo-1601593346740-925612772716?w=600",detail:"Strong and stylish back cover for full protection."},
+ {id:4,name:"Power Bank 10000mAh",price:2500,cat:"Power Bank",img:"https://images.unsplash.com/photo-1609091839311-d5365f9ff1c5?w=600",detail:"10000mAh power bank with fast charging support."},
+ {id:5,name:"Smart Watch",price:3500,cat:"Accessories",img:"https://images.unsplash.com/photo-1579586337278-3befd40fd17a?w=600",detail:"Bluetooth calling, heart rate and sleep tracking."},
+ {id:6,name:"Mobile Phone",price:25000,cat:"Mobile",img:"https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=600",detail:"Write RAM, camera and battery details here."}
+];
 
-function render(){
-  const q = document.getElementById("search").value.toLowerCase();
-  const list = products.filter(p=>(p.name+" "+(p.category||"")).toLowerCase().includes(q));
-  document.getElementById("products").innerHTML = list.length ? list.map(p=>`
-    <div class="card">
-      <img src="${p.image||'https://via.placeholder.com/300x200?text=No+Photo'}">
-      <h4>${p.name}</h4><p>${p.description||""}</p>
-      <div class="price">Rs ${p.price}</div>
-      <button onclick="addCart('${p.id}')">Cart Mein Dalo</button>
-      ${isAdmin?`<button class="small" onclick="delProduct('${p.id}')">Delete</button>`:""}
-    </div>`).join("") : "Abhi koi product nahi hai. Admin login karke pehla product add karo.";
+let cart = [];
+let activeCat = "All";
+const cats = ["All","Mobile","Accessories","Charger","Cover","Power Bank"];
+
+function renderCats(){
+ document.getElementById("cats").innerHTML = cats.map(c =>
+  `<button class="${c===activeCat?'active':''}" onclick="setCat('${c}')">${c}</button>`).join("");
 }
-function addCart(id){cart.push(products.find(p=>p.id===id));updateCount();alert("Cart mein add ho gaya");}
-function updateCount(){document.getElementById("count").innerText=cart.length;}
+function setCat(c){ activeCat=c; renderCats(); renderProducts(); }
+
+function renderProducts(){
+ const q = document.getElementById("search").value.toLowerCase();
+ const list = PRODUCTS.filter(p =>
+   (activeCat==="All" || p.cat===activeCat) &&
+   p.name.toLowerCase().includes(q));
+ document.getElementById("products").innerHTML = list.length ? list.map(p => `
+  <div class="card" onclick="showProduct(${p.id})">
+   <img src="${p.img}">
+   <div>
+    <h3>${p.name}</h3>
+    <div class="price">Rs ${p.price}</div>
+    <button onclick="event.stopPropagation();addToCart(${p.id})">Add to Cart</button>
+   </div>
+  </div>`).join("") : "<p>No product found.</p>";
+}
+
+function showProduct(id){
+ const p = PRODUCTS.find(x=>x.id===id);
+ openModal(`
+  <button class="close" onclick="closeModal()">×</button>
+  <img src="${p.img}">
+  <h2>${p.name}</h2>
+  <div class="price">Rs ${p.price}</div>
+  <p>${p.detail}</p>
+  <button class="mainBtn" onclick="addToCart(${p.id})">Add to Cart</button>
+  <button class="mainBtn" style="background:#25D366" onclick="addToCart(${p.id});showCart()">Buy Now</button>
+ `);
+}
+
+function addToCart(id){
+ const p = PRODUCTS.find(x=>x.id===id);
+ const old = cart.find(x=>x.id===id);
+ if(old) old.qty++; else cart.push({...p,qty:1});
+ updateCount(); alert(p.name + " added to cart");
+}
+function changeQty(id,d){
+ const item = cart.find(x=>x.id===id);
+ item.qty += d;
+ if(item.qty<1) cart = cart.filter(x=>x.id!==id);
+ updateCount();
+ if(cart.length) showCart(); else closeModal();
+}
+function updateCount(){
+ document.getElementById("count").innerText = cart.reduce((s,x)=>s+x.qty,0);
+}
+function total(){ return cart.reduce((s,x)=>s+x.price*x.qty,0); }
+
 function showCart(){
-  document.getElementById("cartItems").innerHTML = cart.map((p,i)=>`
-    <div class="row"><span>${p.name} - Rs ${p.price}</span>
-    <button class="small" onclick="cart.splice(${i},1);updateCount();showCart()">X</button></div>`).join("") || "Cart khali hai";
-  document.getElementById("total").innerText = cart.reduce((s,p)=>s+Number(p.price),0);
+ if(!cart.length){ alert("Your cart is empty"); return; }
+ openModal(`
+  <button class="close" onclick="closeModal()">×</button>
+  <h2>Your Cart</h2>
+  ${cart.map(x=>`
+   <p><b>${x.name}</b><br>Rs ${x.price} × ${x.qty} = Rs ${x.price*x.qty}</p>
+   <div class="qty">
+    <button onclick="changeQty(${x.id},-1)">-</button>
+    <b> ${x.qty} </b>
+    <button onclick="changeQty(${x.id},1)">+</button>
+   </div>`).join("")}
+  <h3>Total: Rs ${total()}</h3>
+  <h3>Order Details</h3>
+  <input id="cname" placeholder="Your name">
+  <input id="cphone" placeholder="Mobile number">
+  <input id="ccity" placeholder="City">
+  <textarea id="caddress" placeholder="Full address"></textarea>
+  <h3>Payment Method</h3>
+  <select id="cpay" onchange="payInfo()">
+   <option>Cash on Delivery</option>
+   <option>JazzCash</option>
+   <option>EasyPaisa</option>
+  </select>
+  <div class="pay" id="payBox">Pay cash when your order arrives.</div>
+  <button class="mainBtn" style="background:#25D366" onclick="placeOrder()">Place Order on WhatsApp</button>
+ `);
 }
-async function order(){
-  if(!cart.length) return alert("Cart khali hai");
-  const name=cname.value, phone=cphone.value, address=caddress.value;
-  if(!name||!phone||!address) return alert("Naam, number aur address likho");
-  await db.collection("orders").add({name,phone,address,items:cart.map(p=>p.name),
-    total:cart.reduce((s,p)=>s+Number(p.price),0),status:"new",
-    createdAt:firebase.firestore.FieldValue.serverTimestamp()});
-  cart=[];updateCount();closeBox("cartBox");alert("Order mil gaya! Shukriya.");
+
+function payInfo(){
+ const pay = document.getElementById("cpay").value;
+ document.getElementById("payBox").innerText =
+  pay==="Cash on Delivery" ? "Pay cash when your order arrives." :
+  "Please send payment to " + pay + " number: " + PAYMENT_NUMBER;
 }
-function openBox(id){document.getElementById(id).style.display="block";}
-function closeBox(id){document.getElementById(id).style.display="none";}
-async function login(){
-  try{await firebase.auth().signInWithEmailAndPassword(email.value,pass.value);}
-  catch(e){alert(e.message);}
+
+function placeOrder(){
+ const name=cname.value.trim(), phone=cphone.value.trim(),
+       city=ccity.value.trim(), address=caddress.value.trim(), pay=cpay.value;
+ if(!name||!phone||!city||!address){
+   alert("Please fill your name, number, city and address"); return;
+ }
+ let msg = "New Order - Mob Accessories\n\n";
+ cart.forEach(x=>{ msg += x.name+" x"+x.qty+" = Rs "+(x.price*x.qty)+"\n"; });
+ msg += "\nTotal: Rs "+total()+"\nPayment: "+pay+
+        "\n\nName: "+name+"\nPhone: "+phone+"\nCity: "+city+"\nAddress: "+address;
+ window.open("https://wa.me/"+SHOP_WHATSAPP+"?text="+encodeURIComponent(msg),"_blank");
 }
-function logout(){firebase.auth().signOut();}
-firebase.auth().onAuthStateChanged(u=>{
-  isAdmin=!!u;
-  document.getElementById("loginArea").style.display=u?"none":"block";
-  document.getElementById("panel").style.display=u?"block":"none";
-  render();
-});
-async function addProduct(){
-  if(!pname.value||!pprice.value) return alert("Naam aur price lazmi hai");
-  await db.collection("products").add({name:pname.value,price:Number(pprice.value),
-    image:pimg.value,category:pcat.value,description:pdesc.value,
-    createdAt:firebase.firestore.FieldValue.serverTimestamp()});
-  pname.value=pprice.value=pimg.value=pcat.value=pdesc.value="";
-  alert("Product add ho gaya!");
+
+function openModal(html){
+ document.getElementById("modalBox").innerHTML=html;
+ document.getElementById("modal").style.display="block";
 }
-async function delProduct(id){if(confirm("Delete kar dun?")) await db.collection("products").doc(id).delete();}
+function closeModal(){ document.getElementById("modal").style.display="none"; }
+
+renderCats(); renderProducts();
 </script>
 </body>
 </html>
