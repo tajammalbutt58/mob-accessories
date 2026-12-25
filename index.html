@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mob Accessories</title>
+<style>
+body{font-family:Arial,sans-serif;margin:0;background:#f5f5f5}
+header{background:#111;color:#fff;padding:14px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0}
+header b{font-size:20px}
+button{background:#ff6a00;color:#fff;border:0;padding:10px 14px;border-radius:8px;cursor:pointer}
+input,textarea,select{width:100%;padding:11px;margin:6px 0;border:1px solid #ccc;border-radius:8px;box-sizing:border-box}
+.wrap{padding:14px;max-width:1000px;margin:auto}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
+.card{background:#fff;border-radius:12px;padding:10px;box-shadow:0 2px 8px #0002}
+.card img{width:100%;height:150px;object-fit:cover;border-radius:8px;background:#eee}
+.price{color:#ff6a00;font-weight:bold;font-size:18px}
+.modal{display:none;position:fixed;inset:0;background:#0008;overflow:auto}
+.box{background:#fff;margin:40px auto;padding:18px;max-width:480px;border-radius:14px;width:92%}
+.row{display:flex;justify-content:space-between;align-items:center;margin:8px 0}
+.small{background:#333;padding:7px 10px}
+</style>
+</head>
+<body>
+<header>
+<b>📱 Mob Accessories</b>
+<div>
+<button class="small" onclick="openBox('adminBox')">Admin</button>
+<button onclick="openBox('cartBox');showCart()">Cart (<span id="count">0</span>)</button>
+</div>
+</header>
+
+<div class="wrap">
+<input id="search" placeholder="Product search karo... e.g. charger, cover, earbuds" oninput="render()">
+<div class="grid" id="products">Loading...</div>
+</div>
+
+<div class="modal" id="cartBox"><div class="box">
+<h3>Your Cart</h3><div id="cartItems"></div>
+<h3>Total: Rs <span id="total">0</span></h3>
+<input id="cname" placeholder="Aap ka naam">
+<input id="cphone" placeholder="Mobile number">
+<textarea id="caddress" placeholder="Ghar ka address"></textarea>
+<button onclick="order()">Order Karo</button>
+<button class="small" onclick="closeBox('cartBox')">Band Karo</button>
+</div></div>
+
+<div class="modal" id="adminBox"><div class="box">
+<h3>Admin Login</h3>
+<div id="loginArea">
+<input id="email" placeholder="Admin email">
+<input id="pass" type="password" placeholder="Password">
+<button onclick="login()">Login</button>
+</div>
+<div id="panel" style="display:none">
+<h4>Naya Product Add Karo</h4>
+<input id="pname" placeholder="Product naam">
+<input id="pprice" type="number" placeholder="Price (Rs)">
+<input id="pimg" placeholder="Photo ka link (image URL)">
+<input id="pcat" placeholder="Category e.g. Charger">
+<textarea id="pdesc" placeholder="Detail"></textarea>
+<button onclick="addProduct()">Product Add Karo</button>
+<button class="small" onclick="logout()">Logout</button>
+</div>
+<button class="small" onclick="closeBox('adminBox')">Band Karo</button>
+</div></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+const firebaseConfig = {
+  apiKey: "AIzaSyCCrF8GbYibyyYgvBs5FycsgMPrTnO3Sj8",
+  authDomain: "mob-accessories-18ef1.firebaseapp.com",
+  projectId: "mob-accessories-18ef1",
+  storageBucket: "mob-accessories-18ef1.firebasestorage.app",
+  messagingSenderId: "1003664685512",
+  appId: "1:1003664685512:web:17063634a8affa22c968fd"
+};
+firebase.initializeApp(firebaseConfig);
+const db = firebase.firestore();
+let products = [], cart = [], isAdmin = false;
+
+db.collection("products").orderBy("createdAt","desc").onSnapshot(s=>{
+  products = s.docs.map(d=>({id:d.id,...d.data()}));
+  render();
+},e=>{document.getElementById("products").innerHTML="Error: "+e.message});
+
+function render(){
+  const q = document.getElementById("search").value.toLowerCase();
+  const list = products.filter(p=>(p.name+" "+(p.category||"")).toLowerCase().includes(q));
+  document.getElementById("products").innerHTML = list.length ? list.map(p=>`
+    <div class="card">
+      <img src="${p.image||'https://via.placeholder.com/300x200?text=No+Photo'}">
+      <h4>${p.name}</h4><p>${p.description||""}</p>
+      <div class="price">Rs ${p.price}</div>
+      <button onclick="addCart('${p.id}')">Cart Mein Dalo</button>
+      ${isAdmin?`<button class="small" onclick="delProduct('${p.id}')">Delete</button>`:""}
+    </div>`).join("") : "Abhi koi product nahi hai. Admin login karke pehla product add karo.";
+}
+function addCart(id){cart.push(products.find(p=>p.id===id));updateCount();alert("Cart mein add ho gaya");}
+function updateCount(){document.getElementById("count").innerText=cart.length;}
+function showCart(){
+  document.getElementById("cartItems").innerHTML = cart.map((p,i)=>`
+    <div class="row"><span>${p.name} - Rs ${p.price}</span>
+    <button class="small" onclick="cart.splice(${i},1);updateCount();showCart()">X</button></div>`).join("") || "Cart khali hai";
+  document.getElementById("total").innerText = cart.reduce((s,p)=>s+Number(p.price),0);
+}
+async function order(){
+  if(!cart.length) return alert("Cart khali hai");
+  const name=cname.value, phone=cphone.value, address=caddress.value;
+  if(!name||!phone||!address) return alert("Naam, number aur address likho");
+  await db.collection("orders").add({name,phone,address,items:cart.map(p=>p.name),
+    total:cart.reduce((s,p)=>s+Number(p.price),0),status:"new",
+    createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+  cart=[];updateCount();closeBox("cartBox");alert("Order mil gaya! Shukriya.");
+}
+function openBox(id){document.getElementById(id).style.display="block";}
+function closeBox(id){document.getElementById(id).style.display="none";}
+async function login(){
+  try{await firebase.auth().signInWithEmailAndPassword(email.value,pass.value);}
+  catch(e){alert(e.message);}
+}
+function logout(){firebase.auth().signOut();}
+firebase.auth().onAuthStateChanged(u=>{
+  isAdmin=!!u;
+  document.getElementById("loginArea").style.display=u?"none":"block";
+  document.getElementById("panel").style.display=u?"block":"none";
+  render();
+});
+async function addProduct(){
+  if(!pname.value||!pprice.value) return alert("Naam aur price lazmi hai");
+  await db.collection("products").add({name:pname.value,price:Number(pprice.value),
+    image:pimg.value,category:pcat.value,description:pdesc.value,
+    createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+  pname.value=pprice.value=pimg.value=pcat.value=pdesc.value="";
+  alert("Product add ho gaya!");
+}
+async function delProduct(id){if(confirm("Delete kar dun?")) await db.collection("products").doc(id).delete();}
+</script>
+</body>
+</html>
