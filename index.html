@@ -182,6 +182,7 @@ function updatePreview(){
   ? "Asal: Rs "+asal+"  |  Discount: "+disc+"%  |  Sale price: Rs "+sale
   : "Price: Rs "+asal;
 }
+function submitForApproval(){
  const name=sname.value.trim(), price=Number(sprice.value),
        city=scity.value.trim(), seller=sseller.value.trim(), phone=sphone.value.trim();
  if(!name||!price||!city||!seller||!phone){ alert("Please fill name, price, city, your name and number"); return; }
